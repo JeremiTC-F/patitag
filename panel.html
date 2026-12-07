@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis mascotas | PatiTag</title>
+<link rel="icon" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main class="pagina">
+<nav class="barra">
+<a class="marca" href="panel.html"><img src="img/logo.jpg" alt="">PatiTag</a>
+<button class="boton claro peq" type="button" id="btnSalir">Cerrar sesión</button>
+</nav>
+<section style="padding:20px 20px 0">
+<h1 class="titulo" id="saludo">Mis mascotas</h1>
+<p class="texto-suave">Aquí puedes editar sus datos y avisar si alguno se perdió.</p>
+</section>
+<div id="aviso" hidden style="margin:16px 16px 0"></div>
+<div id="lista"><p class="cargando">Cargando...</p></div>
+<section class="tarjeta">
+<h2 class="subtitulo">Activar otra placa</h2>
+<div id="avisoActivar" hidden></div>
+<form id="formActivar" novalidate>
+<div class="doble">
+<div class="campo"><label for="codPlaca">Código de placa</label><input id="codPlaca" type="text" autocapitalize="characters" maxlength="12" placeholder="VX7K2A"></div>
+<div class="campo"><label for="codActivacion">Activación</label><input id="codActivacion" type="text" inputmode="numeric" maxlength="6" placeholder="482915"></div>
+</div>
+<button class="boton naranja" type="submit">Activar placa</button>
+</form>
+</section>
+<section class="tarjeta">
+<h2 class="subtitulo">Mis datos de contacto</h2>
+<div id="avisoPerfil" hidden></div>
+<form id="formPerfil" novalidate>
+<div class="campo"><label for="pNombre">Nombre</label><input id="pNombre" type="text" autocomplete="name"></div>
+<div class="campo"><label for="pTelefono">Teléfono / WhatsApp</label><input id="pTelefono" type="tel" inputmode="tel" autocomplete="tel"></div>
+<button class="boton claro" type="submit">Guardar mis datos</button>
+</form>
+</section>
+<p class="centro" id="enlaceAdmin" hidden><a class="enlace" href="admin.html">Panel de administrador</a></p>
+</main>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>

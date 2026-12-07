@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta | PatiTag</title>
+<link rel="icon" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main class="pagina">
+<header class="cabecera">
+<a href="index.html"><img class="logo" src="img/logo.jpg" alt="PatiTag, ir al inicio"></a>
+<p class="lema">"Si se pierde, su placa habla por él"</p>
+</header>
+<section class="tarjeta sube">
+<div id="avisoPlaca" class="aviso info" hidden></div>
+<div class="pestanas" role="tablist">
+<button type="button" id="tabRegistro" class="activa" role="tab" aria-selected="true">Crear cuenta</button>
+<button type="button" id="tabIngreso" role="tab" aria-selected="false">Iniciar sesión</button>
+</div>
+<div id="aviso" hidden></div>
+<form id="formRegistro" novalidate>
+<h1 class="titulo">Crea tu cuenta</h1>
+<p class="texto-suave" style="margin-bottom:16px">Tu nombre y teléfono aparecerán en el perfil para que puedan contactarte.</p>
+<div class="campo"><label for="rNombre">Tu nombre</label><input id="rNombre" type="text" autocomplete="name" placeholder="Ej. Alexandra Paredes"></div>
+<div class="campo"><label for="rTelefono">Teléfono / WhatsApp</label><input id="rTelefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 994727375"></div>
+<div class="campo"><label for="rCorreo">Correo</label><input id="rCorreo" type="email" autocomplete="email" placeholder="tucorreo@gmail.com"></div>
+<div class="campo"><label for="rClave">Contraseña</label><input id="rClave" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+<button class="boton" type="submit">Crear cuenta</button>
+</form>
+<form id="formIngreso" novalidate hidden>
+<h1 class="titulo">Bienvenido de nuevo</h1>
+<p class="texto-suave" style="margin-bottom:16px">Entra para ver y editar los datos de tus perritos.</p>
+<div class="campo"><label for="iCorreo">Correo</label><input id="iCorreo" type="email" autocomplete="email" placeholder="tucorreo@gmail.com"></div>
+<div class="campo"><label for="iClave">Contraseña</label><input id="iClave" type="password" autocomplete="current-password"></div>
+<button class="boton" type="submit">Iniciar sesión</button>
+</form>
+</section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/cuenta.js"></script>
+</body>
+</html>

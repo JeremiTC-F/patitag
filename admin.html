@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrador | PatiTag</title>
+<link rel="icon" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+<style>
+.pagina { max-width: 960px; }
+</style>
+</head>
+<body>
+<main class="pagina">
+<nav class="barra no-imprimir">
+<a class="marca" href="panel.html"><img src="img/logo.jpg" alt="">PatiTag · Admin</a>
+<a class="boton claro peq" href="panel.html">Volver</a>
+</nav>
+<div id="aviso" hidden style="margin:16px 16px 0"></div>
+<section class="tarjeta no-imprimir" id="zonaCrear" hidden>
+<h1 class="subtitulo">Crear lote de placas</h1>
+<form id="formLote" class="botones-fila" novalidate>
+<div class="campo" style="flex:1 1 160px;margin:0"><label for="cantidad">Cantidad</label><input id="cantidad" type="number" min="1" max="200" value="10"></div>
+<button class="boton naranja" type="submit" style="align-self:flex-end">Generar placas</button>
+</form>
+<p class="texto-suave" style="margin-top:12px">Cada placa tiene su QR y su código de activación. Imprime la hoja para mandar a grabar los QR y poner el código de activación en la tarjeta de cada placa.</p>
+</section>
+<section class="tarjeta" id="zonaLista" hidden>
+<div class="filtros no-imprimir" role="group" aria-label="Filtrar placas">
+<button type="button" data-filtro="todas" class="activa">Todas</button>
+<button type="button" data-filtro="sin_activar">Sin activar</button>
+<button type="button" data-filtro="activa">Activadas</button>
+<button type="button" id="btnImprimir" style="margin-left:auto">Imprimir hoja</button>
+</div>
+<p class="texto-suave no-imprimir" id="resumen" style="margin-bottom:12px"></p>
+<div class="tabla-placas" id="tabla"></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

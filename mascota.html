@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos de mi perrito | PatiTag</title>
+<link rel="icon" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<main class="pagina">
+<nav class="barra">
+<a class="marca" href="panel.html"><img src="img/logo.jpg" alt="">PatiTag</a>
+<a class="boton claro peq" href="panel.html">Volver</a>
+</nav>
+<section style="padding:20px 20px 0">
+<h1 class="titulo" id="tituloForm">Datos de tu perrito</h1>
+<p class="texto-suave" id="textoPlaca">Esto es lo que verá quien escanee su placa.</p>
+</section>
+<form id="formMascota" novalidate>
+<section class="tarjeta">
+<h2 class="subtitulo">Datos de mi mascota</h2>
+<div class="foto-editar">
+<img id="vistaFoto" src="img/icono.png" alt="Foto de tu perrito">
+<div>
+<label class="boton naranja peq" for="foto">Elegir foto</label>
+<input class="oculto-visual" id="foto" type="file" accept="image/*">
+<p class="texto-suave" style="margin-top:6px;font-size:12px">Una foto donde se vea bien su cara</p>
+</div>
+</div>
+<div class="campo"><label for="nombre">Nombre *</label><input id="nombre" type="text" maxlength="40" placeholder="Ej. Vermax"></div>
+<div class="campo"><label for="raza">Raza</label><input id="raza" type="text" maxlength="60" placeholder="Ej. American Bully"></div>
+<div class="doble">
+<div class="campo"><label for="sexo">Sexo</label><select id="sexo"><option value="">Elegir</option><option>Macho</option><option>Hembra</option></select></div>
+<div class="campo"><label for="color">Color</label><input id="color" type="text" maxlength="40" placeholder="Ej. Gris"></div>
+</div>
+<div class="campo"><label for="fecha_nacimiento">Fecha de nacimiento</label><input id="fecha_nacimiento" type="date"></div>
+<div class="campo"><label for="distrito">Distrito donde vive</label><input id="distrito" type="text" maxlength="60" placeholder="Ej. Ate"><small>No pongas tu dirección exacta, solo el distrito.</small></div>
+</section>
+<section class="tarjeta">
+<h2 class="subtitulo">Información importante</h2>
+<div class="campo"><label for="alergias">Alergias</label><input id="alergias" type="text" maxlength="120" placeholder="Ej. No"></div>
+<div class="campo"><label for="enfermedades">Enfermedades</label><input id="enfermedades" type="text" maxlength="120" placeholder="Ej. No"></div>
+<div class="campo"><label for="medicamentos">Medicamentos</label><input id="medicamentos" type="text" maxlength="120" placeholder="Ej. No"></div>
+<div class="campo"><label for="cuidados">Cuidados especiales</label><input id="cuidados" type="text" maxlength="160" placeholder="Ej. Es nervioso con desconocidos"></div>
+<div class="campo"><label for="alimentacion">Alimentación</label><textarea id="alimentacion" maxlength="200" placeholder="Ej. No darle cualquier comida"></textarea></div>
+</section>
+<section class="tarjeta">
+<h2 class="subtitulo">Vacunas</h2>
+<div id="listaVacunas"></div>
+<div class="campo"><label for="vNombre">Vacuna</label><input id="vNombre" type="text" maxlength="60" placeholder="Ej. Antirrábica"></div>
+<div class="doble">
+<div class="campo"><label for="vFecha">Fecha aplicada</label><input id="vFecha" type="date"></div>
+<div class="campo"><label for="vProxima">Próxima dosis</label><input id="vProxima" type="date"></div>
+</div>
+<button class="boton claro" type="button" id="btnVacuna">+ Agregar vacuna</button>
+</section>
+<div style="padding:0 16px">
+<div id="aviso" hidden></div>
+<button class="boton" type="submit" id="btnGuardar">Guardar datos</button>
+</div>
+</form>
+</main>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/mascota.js"></script>
+</body>
+</html>
