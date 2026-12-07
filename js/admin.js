@@ -1,34 +1,29 @@
 const aviso = document.getElementById("aviso");
 const tabla = document.getElementById("tabla");
-let placas = [];
-let filtro = "todas";
 
-function enlacePlaca(codigo) {
-  return SITIO_URL + "p.html?c=" + codigo;
+async function leerPlacas() {
+  const s = await sesionValida();
+  return pedir("/rest/v1/placas?select=codigo,pin&order=creado.desc", {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + s.access_token }
+  });
 }
 
-function dibujar() {
-  const visibles = placas.filter(function (p) {
-    return filtro === "todas" || p.estado === filtro;
-  });
-  const activas = placas.filter(function (p) { return p.estado === "activa"; }).length;
-  document.getElementById("resumen").textContent = placas.length + " placas · " + activas + " activadas · " + (placas.length - activas) + " sin activar";
-
-  if (!visibles.length) {
-    tabla.innerHTML = '<p class="vacio">No hay placas aquí</p>';
+function dibujar(placas) {
+  document.getElementById("resumen").textContent = placas.length + " placas";
+  if (!placas.length) {
+    tabla.innerHTML = '<p class="vacio">Todavía no hay placas</p>';
     return;
   }
-  tabla.innerHTML = visibles.map(function (p) {
+  tabla.innerHTML = placas.map(function (p) {
     return '<div class="placa-admin"><div class="qr" id="qr-' + p.codigo + '"></div>' +
       '<strong>' + escapar(p.codigo) + '</strong>' +
-      '<div>Activación: <b>' + escapar(p.codigo_activacion) + '</b></div>' +
-      '<div class="estado ' + (p.estado === "activa" ? "normal" : "perdido") + '">' + (p.estado === "activa" ? "Activada" : "Sin activar") + '</div>' +
+      '<div>PIN: <b>' + escapar(p.pin) + '</b></div>' +
       '<div class="no-imprimir" style="margin-top:8px"><button class="enlace" type="button" data-codigo="' + p.codigo + '">Descargar QR</button></div></div>';
   }).join("");
 
-  visibles.forEach(function (p) {
+  placas.forEach(function (p) {
     new QRCode(document.getElementById("qr-" + p.codigo), {
-      text: enlacePlaca(p.codigo),
+      text: SITIO_URL + "p.html?c=" + p.codigo,
       width: 240,
       height: 240,
       correctLevel: QRCode.CorrectLevel.M
@@ -46,23 +41,32 @@ function dibujar() {
   });
 }
 
-async function cargar() {
-  placas = await leer("placas", "select=codigo,codigo_activacion,estado,activada_en,creado&order=creado.desc");
-  dibujar();
+async function mostrarPanel() {
+  const admin = await rpc("es_admin");
+  if (!admin) {
+    mostrarAviso(aviso, "Esta cuenta no es administradora");
+    return;
+  }
+  if (typeof QRCode === "undefined") {
+    mostrarAviso(aviso, "No se pudo cargar el generador de QR, revisa tu internet");
+    return;
+  }
+  document.getElementById("zonaLogin").hidden = true;
+  document.getElementById("zonaCrear").hidden = false;
+  document.getElementById("zonaLista").hidden = false;
+  document.getElementById("btnSalir").hidden = false;
+  dibujar(await leerPlacas());
 }
 
-document.querySelectorAll("[data-filtro]").forEach(function (b) {
-  b.addEventListener("click", function () {
-    filtro = b.dataset.filtro;
-    document.querySelectorAll("[data-filtro]").forEach(function (x) {
-      x.classList.toggle("activa", x === b);
-    });
-    dibujar();
-  });
-});
-
-document.getElementById("btnImprimir").addEventListener("click", function () {
-  window.print();
+document.getElementById("formLogin").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  try {
+    await iniciarSesion(document.getElementById("correo").value.trim(), document.getElementById("clave").value);
+    mostrarAviso(aviso, "");
+    await mostrarPanel();
+  } catch (err) {
+    mostrarAviso(aviso, err.message);
+  }
 });
 
 document.getElementById("formLote").addEventListener("submit", async function (e) {
@@ -77,35 +81,26 @@ document.getElementById("formLote").addEventListener("submit", async function (e
   try {
     await rpc("crear_placas", { p_cantidad: cantidad });
     mostrarAviso(aviso, "Se crearon " + cantidad + " placas nuevas", "ok");
-    await cargar();
+    dibujar(await leerPlacas());
   } catch (err) {
     mostrarAviso(aviso, err.message);
   }
   boton.disabled = false;
 });
 
-async function iniciar() {
-  const s = await sesionValida();
-  if (!s) {
-    location.href = "cuenta.html?modo=ingreso";
-    return;
-  }
-  try {
-    const admin = await rpc("es_admin");
-    if (!admin) {
-      mostrarAviso(aviso, "Esta página es solo para el administrador de PatiTag");
-      return;
-    }
-    if (typeof QRCode === "undefined") {
-      mostrarAviso(aviso, "No se pudo cargar el generador de QR, revisa tu internet");
-      return;
-    }
-    document.getElementById("zonaCrear").hidden = false;
-    document.getElementById("zonaLista").hidden = false;
-    await cargar();
-  } catch (err) {
-    mostrarAviso(aviso, err.message);
-  }
-}
+document.getElementById("btnImprimir").addEventListener("click", function () {
+  window.print();
+});
 
-iniciar();
+document.getElementById("btnSalir").addEventListener("click", function () {
+  borrarSesion();
+  location.reload();
+});
+
+sesionValida().then(function (s) {
+  if (s) {
+    mostrarPanel().catch(function (err) { mostrarAviso(aviso, err.message); });
+  } else {
+    document.getElementById("zonaLogin").hidden = false;
+  }
+});

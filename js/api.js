@@ -1,34 +1,27 @@
 function leerSesion() {
   try {
-    return JSON.parse(localStorage.getItem("patitag_sesion"));
+    return JSON.parse(localStorage.getItem("patitag_admin"));
   } catch (e) {
     return null;
   }
 }
 
 function guardarSesion(d) {
-  const sesion = {
+  localStorage.setItem("patitag_admin", JSON.stringify({
     access_token: d.access_token,
     refresh_token: d.refresh_token,
-    expires_at: d.expires_at || Math.floor(Date.now() / 1000) + d.expires_in,
-    user: { id: d.user.id, email: d.user.email }
-  };
-  localStorage.setItem("patitag_sesion", JSON.stringify(sesion));
+    expires_at: d.expires_at || Math.floor(Date.now() / 1000) + d.expires_in
+  }));
 }
 
 function borrarSesion() {
-  localStorage.removeItem("patitag_sesion");
+  localStorage.removeItem("patitag_admin");
 }
 
 function traducirError(datos) {
   if (!datos) return "Ocurrió un error, inténtalo otra vez";
   const m = datos.msg || datos.message || datos.error_description || datos.error || String(datos);
   if (m.includes("Invalid login")) return "Correo o contraseña incorrectos";
-  if (m.includes("already registered") || m.includes("already been registered")) return "Ese correo ya tiene una cuenta, inicia sesión";
-  if (m.includes("at least 6")) return "La contraseña debe tener al menos 6 caracteres";
-  if (m.includes("not confirmed")) return "Primero confirma tu correo (revisa tu bandeja de entrada)";
-  if (m.includes("valid email") || m.includes("invalid format")) return "Escribe un correo válido";
-  if (m.includes("rate limit")) return "Demasiados intentos, espera unos minutos";
   return m;
 }
 
@@ -68,26 +61,6 @@ async function sesionValida() {
   }
 }
 
-async function cabeceras(extra) {
-  const h = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
-  const s = await sesionValida();
-  if (s) h.Authorization = "Bearer " + s.access_token;
-  return Object.assign(h, extra || {});
-}
-
-async function registrar(nombre, telefono, correo, clave) {
-  const d = await pedir("/auth/v1/signup", {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ email: correo, password: clave, data: { nombre: nombre, telefono: telefono } })
-  });
-  if (d && d.access_token) {
-    guardarSesion(d);
-    return true;
-  }
-  return false;
-}
-
 async function iniciarSesion(correo, clave) {
   const d = await pedir("/auth/v1/token?grant_type=password", {
     method: "POST",
@@ -97,52 +70,11 @@ async function iniciarSesion(correo, clave) {
   guardarSesion(d);
 }
 
-async function cerrarSesion() {
-  const s = leerSesion();
-  if (s) {
-    try {
-      await fetch(SUPABASE_URL + "/auth/v1/logout", {
-        method: "POST",
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + s.access_token }
-      });
-    } catch (e) {}
-  }
-  borrarSesion();
-}
-
 async function rpc(nombre, datos) {
-  return pedir("/rest/v1/rpc/" + nombre, {
-    method: "POST",
-    headers: await cabeceras(),
-    body: JSON.stringify(datos || {})
-  });
-}
-
-async function leer(tabla, consulta) {
-  return pedir("/rest/v1/" + tabla + "?" + consulta, { headers: await cabeceras() });
-}
-
-async function crear(tabla, datos) {
-  return pedir("/rest/v1/" + tabla, {
-    method: "POST",
-    headers: await cabeceras({ Prefer: "return=representation" }),
-    body: JSON.stringify(datos)
-  });
-}
-
-async function actualizar(tabla, filtro, datos) {
-  return pedir("/rest/v1/" + tabla + "?" + filtro, {
-    method: "PATCH",
-    headers: await cabeceras({ Prefer: "return=representation" }),
-    body: JSON.stringify(datos)
-  });
-}
-
-async function borrar(tabla, filtro) {
-  return pedir("/rest/v1/" + tabla + "?" + filtro, {
-    method: "DELETE",
-    headers: await cabeceras()
-  });
+  const h = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
+  const s = await sesionValida();
+  if (s) h.Authorization = "Bearer " + s.access_token;
+  return pedir("/rest/v1/rpc/" + nombre, { method: "POST", headers: h, body: JSON.stringify(datos || {}) });
 }
 
 function achicarImagen(archivo) {
@@ -174,14 +106,12 @@ function achicarImagen(archivo) {
   });
 }
 
-async function subirFoto(archivo) {
-  const s = await sesionValida();
-  if (!s) throw new Error("Tu sesión terminó, vuelve a iniciar sesión");
+async function subirFoto(archivo, codigo) {
   const imagen = await achicarImagen(archivo);
-  const ruta = s.user.id + "/" + Date.now() + ".jpg";
+  const ruta = codigo + "/" + Date.now() + ".jpg";
   await pedir("/storage/v1/object/fotos/" + ruta, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + s.access_token, "Content-Type": "image/jpeg" },
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "image/jpeg" },
     body: imagen
   });
   return SUPABASE_URL + "/storage/v1/object/public/fotos/" + ruta;
@@ -225,38 +155,15 @@ function formatoFecha(fecha) {
   return p[2] + "/" + p[1] + "/" + p[0];
 }
 
-function guardarPendiente(codigo, activacion) {
-  localStorage.setItem("patitag_pendiente", JSON.stringify({ codigo: codigo, activacion: activacion }));
-}
-
-function leerPendiente() {
-  try {
-    return JSON.parse(localStorage.getItem("patitag_pendiente"));
-  } catch (e) {
-    return null;
-  }
-}
-
-function borrarPendiente() {
-  localStorage.removeItem("patitag_pendiente");
-}
-
-const MENSAJES_ACTIVACION = {
-  no_existe: "Ese código de placa no existe",
-  ya_activada: "Esta placa ya fue activada por otra persona",
-  codigo_incorrecto: "El código de activación no es correcto",
-  bloqueada: "Esta placa se bloqueó por muchos intentos. Escríbenos para ayudarte",
-  sin_sesion: "Primero inicia sesión"
-};
-
-async function activarPlaca(codigo, activacion) {
-  const r = await rpc("activar_placa", { p_codigo: codigo, p_activacion: activacion });
-  if (r === "ok" || r === "ya_es_tuya") return { ok: true };
-  return { ok: false, mensaje: MENSAJES_ACTIVACION[r] || "No se pudo activar la placa" };
-}
-
 function mostrarAviso(elemento, texto, tipo) {
   elemento.textContent = texto;
   elemento.className = "aviso " + (tipo || "error");
   elemento.hidden = !texto;
 }
+
+const MENSAJES_PIN = {
+  pin_incorrecto: "El PIN no es correcto",
+  espera: "Muchos intentos fallidos. Espera 10 minutos e inténtalo otra vez",
+  no_existe: "Esta placa no existe",
+  falta_nombre: "El nombre de tu perrito es obligatorio"
+};

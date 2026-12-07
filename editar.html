@@ -11,15 +11,28 @@
 </head>
 <body>
 <main class="pagina">
-<nav class="barra">
-<a class="marca" href="panel.html"><img src="img/logo.jpg" alt="">PatiTag</a>
-<a class="boton claro peq" href="panel.html">Volver</a>
-</nav>
-<section style="padding:20px 20px 0">
-<h1 class="titulo" id="tituloForm">Datos de tu perrito</h1>
-<p class="texto-suave" id="textoPlaca">Esto es lo que verá quien escanee su placa.</p>
+<header class="cabecera">
+<img class="logo" src="img/logo.jpg" alt="PatiTag">
+<p class="lema">"Si se pierde, su placa habla por él"</p>
+</header>
+
+<section class="tarjeta sube" id="zonaPin">
+<div class="fila-placa"><span class="etiqueta-peq">PLACA N.º</span><span class="chip" id="chipPlaca"></span></div>
+<h1 class="titulo">Escribe tu PIN</h1>
+<p class="texto-suave" style="margin-bottom:16px">Son los 4 números que vienen en la tarjeta de tu placa.</p>
+<div id="avisoPin" hidden></div>
+<form id="formPin" novalidate>
+<div class="campo"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="letter-spacing:0.4em;font-size:22px"></div>
+<button class="boton" type="submit">Continuar</button>
+</form>
 </section>
-<form id="formMascota" novalidate>
+
+<form id="formMascota" novalidate hidden>
+<section class="tarjeta sube">
+<h1 class="titulo" id="tituloForm">Datos de tu perrito</h1>
+<p class="texto-suave">Esto es lo que verá quien escanee su placa.</p>
+<label class="interruptor"><span>¿Está perdido?</span><input type="checkbox" id="perdido"></label>
+</section>
 <section class="tarjeta">
 <h2 class="subtitulo">Datos de mi mascota</h2>
 <div class="foto-editar">
@@ -27,7 +40,6 @@
 <div>
 <label class="boton naranja peq" for="foto">Elegir foto</label>
 <input class="oculto-visual" id="foto" type="file" accept="image/*">
-<p class="texto-suave" style="margin-top:6px;font-size:12px">Una foto donde se vea bien su cara</p>
 </div>
 </div>
 <div class="campo"><label for="nombre">Nombre *</label><input id="nombre" type="text" maxlength="40" placeholder="Ej. Vermax"></div>
@@ -37,7 +49,6 @@
 <div class="campo"><label for="color">Color</label><input id="color" type="text" maxlength="40" placeholder="Ej. Gris"></div>
 </div>
 <div class="campo"><label for="fecha_nacimiento">Fecha de nacimiento</label><input id="fecha_nacimiento" type="date"></div>
-<div class="campo"><label for="distrito">Distrito donde vive</label><input id="distrito" type="text" maxlength="60" placeholder="Ej. Ate"><small>No pongas tu dirección exacta, solo el distrito.</small></div>
 </section>
 <section class="tarjeta">
 <h2 class="subtitulo">Información importante</h2>
@@ -45,17 +56,14 @@
 <div class="campo"><label for="enfermedades">Enfermedades</label><input id="enfermedades" type="text" maxlength="120" placeholder="Ej. No"></div>
 <div class="campo"><label for="medicamentos">Medicamentos</label><input id="medicamentos" type="text" maxlength="120" placeholder="Ej. No"></div>
 <div class="campo"><label for="cuidados">Cuidados especiales</label><input id="cuidados" type="text" maxlength="160" placeholder="Ej. Es nervioso con desconocidos"></div>
-<div class="campo"><label for="alimentacion">Alimentación</label><textarea id="alimentacion" maxlength="200" placeholder="Ej. No darle cualquier comida"></textarea></div>
+<div class="campo"><label for="alimentacion">Alimentación</label><input id="alimentacion" type="text" maxlength="200" placeholder="Ej. No darle cualquier comida"></div>
+<div class="campo"><label for="vacunas">Vacunas</label><input id="vacunas" type="text" maxlength="200" placeholder="Ej. Antirrábica y séxtuple al día"></div>
 </section>
 <section class="tarjeta">
-<h2 class="subtitulo">Vacunas</h2>
-<div id="listaVacunas"></div>
-<div class="campo"><label for="vNombre">Vacuna</label><input id="vNombre" type="text" maxlength="60" placeholder="Ej. Antirrábica"></div>
-<div class="doble">
-<div class="campo"><label for="vFecha">Fecha aplicada</label><input id="vFecha" type="date"></div>
-<div class="campo"><label for="vProxima">Próxima dosis</label><input id="vProxima" type="date"></div>
-</div>
-<button class="boton claro" type="button" id="btnVacuna">+ Agregar vacuna</button>
+<h2 class="subtitulo">Datos del dueño</h2>
+<div class="campo"><label for="dueno_nombre">Tu nombre</label><input id="dueno_nombre" type="text" maxlength="60" placeholder="Ej. Alexandra Paredes"></div>
+<div class="campo"><label for="dueno_telefono">Teléfono / WhatsApp</label><input id="dueno_telefono" type="tel" inputmode="tel" maxlength="20" placeholder="Ej. 994727375"></div>
+<div class="campo"><label for="distrito">Distrito</label><input id="distrito" type="text" maxlength="60" placeholder="Ej. Ate"><small>Solo el distrito, no tu dirección.</small></div>
 </section>
 <div style="padding:0 16px">
 <div id="aviso" hidden></div>
@@ -65,6 +73,6 @@
 </main>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
-<script src="js/mascota.js"></script>
+<script src="js/editar.js"></script>
 </body>
 </html>
