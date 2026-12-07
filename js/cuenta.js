@@ -70,7 +70,15 @@ formRegistro.addEventListener("submit", async function (e) {
   }
   bloquear(formRegistro, true);
   try {
-    const conSesion = await registrar(nombre, telefono, correo, clave);
+    let conSesion = await registrar(nombre, telefono, correo, clave);
+    if (!conSesion) {
+      try {
+        await iniciarSesion(correo, clave);
+        conSesion = true;
+      } catch (err) {
+        conSesion = false;
+      }
+    }
     if (conSesion) {
       await continuar();
     } else {
